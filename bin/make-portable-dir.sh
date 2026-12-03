@@ -14,7 +14,7 @@ fi
 _prog="${0##*/}"
 
 _help() {
-cat <<EOF
+	cat <<EOF
 
 [Info]:	$_prog  --  A program made for giving appimages their portable directories
 
@@ -25,7 +25,7 @@ cat <<EOF
 	--help, -h, -H		Show this message.
 
 EOF
-exit "${1:-0}"
+	exit "${1:-0}"
 }
 
 _err_msg() {
@@ -43,7 +43,8 @@ _suc_msg() {
 # https://github.com/dylanaraps/pure-sh-bible
 dirname() {
     # Usage: dirname "path"
-    dir="${1:-.}"
+    [ -n "${1:-}" ] || return 1
+    dir="$1"
     dir="${dir%%"${dir##*[!/]}"}"
     [ "${dir##*/*}" ] && dir=.
     dir="${dir%/*}"
@@ -53,19 +54,19 @@ dirname() {
 
 basename() {
     # Usage: basename "path" ["suffix"]
+    [ -n "${1:-}" ] || return 1
     dir="${1%"${1##*[!/]}"}"
     dir="${dir##*/}"
     dir="${dir%"${2:-}"}"
     printf '%s\n' "${dir:-/}"
 }
 
-_readlink() (	
+_readlink() (
 	if [ "${1:-}" = '-f' ] && [ -n "${2:-}" ]; then
 		_target="$2"
 	else
 		_target="${1:-}"
 	fi
-	
 	if [ -e "$_target" ]; then
 		if [ -d "$_target" ]; then
 			cd -P "$_target" && pwd -P
@@ -76,7 +77,6 @@ _readlink() (
 		fi
 		return 0;
 	fi 
-	
 	command readlink "$@"
 )
 
@@ -127,58 +127,40 @@ _is_spooky() {
 }
 
 _process_input_file() {
-	_full="${1:-}"
-	
+	_full="${1:-}"; _dest="${2:-}"; _script_path="${3:-}";
+	_is_spooky "$_dest"
 	if [ ! -x "$_full" ] || [ ! -f "$_full" ]; then
 		_err_msg "The argument doesn't appear to be an executable."
 		return 1
-	fi
-	
-	_dest="${2:-}"
-	
-	if [ -z "$_dest" ]; then
+	elif [ -z "$_dest" ]; then
 		_err_msg "Please provide a directory to be used."
 		return 1
-	fi
-
-	_is_spooky "$_dest"
-	
-	if [ ! -d "$_dest" ]; then
+	elif [ ! -d "$_dest" ]; then
 		_inf_msg "No such directory, will attempt to create." 
 		mkdir -p "$_dest"
-	fi
-		
-	_script_path="${3:-}"
-	if [ -z "$_script_path" ]; then
+	elif [ -z "$_script_path" ]; then
 		_err_msg "Please provide output script path."
 		return 1
-	fi
-	
-	if [ -e "$_script_path" ]; then
+	elif [ -e "$_script_path" ]; then
 		_err_msg "Target file exists. Refusing to overwrite."
 		return 1
 	fi
-	
 	APP_DIR="$(dirname "$(_readlink -f "$_full")")"
 	APP_NAME="$(basename "$_full")"
 	DEST="$(_readlink -f "$_dest")"
 	SCRIPT_PATH="$_script_path"
 	_inf_msg "\"$APP_NAME\" at \"$APP_DIR\" with \"$DEST\""		
-	
 	_inf_msg "Creating associated directories."
 	mkdir -p "$DEST/.local/share" \
          	 "$DEST/.config" \
          	 "$DEST/.cache" \
          	 "$DEST/.local/state"
-	
 	_write_script;
 	_suc_msg "All done!"
-		
 }
 
 # needs $APP_DIR, $APP_NAME, $DEST and $SCRIPT_PATH
 _write_script() {
-
 	if [ -z "${SCRIPT_PATH:-}" ]; then
 		_err_msg "_write_script: We need \$SCRIPT_PATH to be set." 
 		return 1
@@ -192,8 +174,7 @@ _write_script() {
 		_err_msg "_write_script: We need \$DEST to be set." 
 		return 1
 	fi
-
-cat > "$SCRIPT_PATH" <<EOF
+	cat > "$SCRIPT_PATH" <<EOF
 #!/bin/sh
 [ "\${MPD_DEBUG:-}" = 1 ] && set -x 
 APP_DIR="$APP_DIR"
@@ -207,7 +188,7 @@ XDG_CACHE_HOME="\$_H/.cache" \\
 XDG_STATE_HOME="\$_H/.local/state" \\
 exec "\$APP_DIR/\$APP_NAME" "\$@"
 EOF
-chmod +x "$SCRIPT_PATH"
+	chmod +x "$SCRIPT_PATH"
 }
 
 _process_input_new() {
@@ -224,9 +205,7 @@ _process_input_new() {
 }
 
 _parse_arguments() {
-	_full="";
-	_dest="";
-	_script_path="";
+	_full=""; _dest=""; _script_path="";
 	[ $# -eq 0 ] && _help 1;
 	while [ $# -gt 0 ]; do
 		case "$1" in
