@@ -101,21 +101,21 @@ _is_spooky() {
 		"/dev"				|\
 		"/proc"				|\
 		"/mnt"				|\
-		*.local      		|\
-		*.firefox    		|\
-		*.firedragon 		|\
-		*.librewolf  		|\
-		*.mullvad*   		|\
-		*.zen        		|\
-		*.gnupg      		|\
+		*.local				|\
+		*.firefox			|\
+		*.firedragon		|\
+		*.librewolf			|\
+		*.mullvad*			|\
+		*.zen				|\
+		*.gnupg				|\
 		*.thunderbird		|\
-		*.mozilla    		|\
-		*.ssh        		|\
-		*.vim*       		|\
-		*.profile    		|\
-		*.bash*      		|\
-		*.zsh*       		|\
-		*fish        		|\
+		*.mozilla			|\
+		*.ssh				|\
+		*.vim*				|\
+		*.profile			|\
+		*.bash*				|\
+		*.zsh*				|\
+		*fish				|\
 		"$ZDOTDIR"			\
 		) _err_msg "The provided directory is spooky, won't touch."; return 1;
 			;;
