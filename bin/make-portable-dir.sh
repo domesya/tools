@@ -152,9 +152,9 @@ _process_input_file() {
 	_inf_msg "\"$APP_NAME\" at \"$APP_DIR\" with \"$DEST\""		
 	_inf_msg "Creating associated directories."
 	mkdir -p "$DEST/.local/share" \
-         	 "$DEST/.config" \
-         	 "$DEST/.cache" \
-         	 "$DEST/.local/state"
+			 "$DEST/.config" \
+			 "$DEST/.cache" \
+			 "$DEST/.local/state"
 	_write_script;
 	_suc_msg "All done!"
 }
