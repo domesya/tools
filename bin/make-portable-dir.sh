@@ -42,23 +42,23 @@ _suc_msg() {
 
 # https://github.com/dylanaraps/pure-sh-bible
 dirname() {
-    # Usage: dirname "path"
-    [ -n "${1:-}" ] || return 1
-    dir="$1"
-    dir="${dir%%"${dir##*[!/]}"}"
-    [ "${dir##*/*}" ] && dir=.
-    dir="${dir%/*}"
-    dir="${dir%%"${dir##*[!/]}"}"
-    printf '%s\n' "${dir:-/}"
+	# Usage: dirname "path"
+	[ -n "${1:-}" ] || return 1
+	dir="$1"
+	dir="${dir%%"${dir##*[!/]}"}"
+	[ "${dir##*/*}" ] && dir=.
+	dir="${dir%/*}"
+	dir="${dir%%"${dir##*[!/]}"}"
+	printf '%s\n' "${dir:-/}"
 }
 
 basename() {
-    # Usage: basename "path" ["suffix"]
-    [ -n "${1:-}" ] || return 1
-    dir="${1%"${1##*[!/]}"}"
-    dir="${dir##*/}"
-    dir="${dir%"${2:-}"}"
-    printf '%s\n' "${dir:-/}"
+	# Usage: basename "path" ["suffix"]
+	[ -n "${1:-}" ] || return 1
+	dir="${1%"${1##*[!/]}"}"
+	dir="${dir##*/}"
+	dir="${dir%"${2:-}"}"
+	printf '%s\n' "${dir:-/}"
 }
 
 _readlink() (
