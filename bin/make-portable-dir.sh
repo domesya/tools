@@ -16,7 +16,7 @@ _prog="${0##*/}"
 _help() {
 	cat <<EOF
 
-[Info]:	$_prog  --  A program made for giving appimages their portable directories
+[Info]: $_prog  --  A program made for giving appimages their portable directories
 
 [Usage]: $_prog </path/to/executable> </path/to/portable/dir> </output/script/path>
 
@@ -46,7 +46,9 @@ dirname() {
 	[ -n "${1:-}" ] || return 1
 	dir="$1"
 	dir="${dir%%"${dir##*[!/]}"}"
-	[ "${dir##*/*}" ] && dir=.
+	if [ "${dir##*/*}" ]; then 
+		dir=.
+	fi
 	dir="${dir%/*}"
 	dir="${dir%%"${dir##*[!/]}"}"
 	printf '%s\n' "${dir:-/}"
@@ -61,7 +63,7 @@ basename() {
 	printf '%s\n' "${dir:-/}"
 }
 
-_readlink() (
+_readlink() {
 	if [ "${1:-}" = '-f' ] && [ -n "${2:-}" ]; then
 		_target="$2"
 	else
@@ -78,7 +80,7 @@ _readlink() (
 		return 0;
 	fi 
 	command readlink "$@"
-)
+}
 
 # https://github.com/Samueru-sama/simple-appimage-sandbox
 _is_spooky() {
