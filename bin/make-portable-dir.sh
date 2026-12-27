@@ -63,23 +63,31 @@ basename() {
 	printf '%s\n' "${dir:-/}"
 }
 
+# _readlink() {
+# 	if [ "${1:-}" = '-f' ] && [ -n "${2:-}" ]; then
+# 		_target="$2"
+# 	else
+# 		_target="${1:-}"
+# 	fi
+# 	if [ -e "$_target" ]; then
+# 		if [ -d "$_target" ]; then
+# 			cd -P "$_target" && pwd -P
+# 		else
+# 			_dir="$(dirname "$_target")"
+# 			_base="$(basename "$_target")"
+# 			cd -P "$_dir" && printf '%s/%s\n' "$(pwd -P)" "$_base"
+# 		fi
+# 		return 0;
+# 	fi 
+# 	command readlink "$@"
+# }
+
 _readlink() {
-	if [ "${1:-}" = '-f' ] && [ -n "${2:-}" ]; then
-		_target="$2"
-	else
-		_target="${1:-}"
+	if [ "${1:-}" = '-f' ] && cd -P "${2:-}" 2>/dev/null; then
+		pwd -P
+	else 
+		command readlink "$@"
 	fi
-	if [ -e "$_target" ]; then
-		if [ -d "$_target" ]; then
-			cd -P "$_target" && pwd -P
-		else
-			_dir="$(dirname "$_target")"
-			_base="$(basename "$_target")"
-			cd -P "$_dir" && printf '%s/%s\n' "$(pwd -P)" "$_base"
-		fi
-		return 0;
-	fi 
-	command readlink "$@"
 }
 
 # https://github.com/Samueru-sama/simple-appimage-sandbox
