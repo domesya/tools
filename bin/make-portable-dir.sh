@@ -84,7 +84,7 @@ basename() {
 
 _readlink() {
 	if [ "${1:-}" = '-f' ] && [ -n "${2:-}" ] && cd -P "$2" 2>/dev/null; then
-		pwd -P
+		echo "$PWD"
 	else 
 		command readlink "$@"
 	fi
