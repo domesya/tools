@@ -83,7 +83,7 @@ basename() {
 # }
 
 _readlink() {
-	if [ "${1:-}" = '-f' ] && cd -P "${2:-}" 2>/dev/null; then
+	if [ "${1:-}" = '-f' ] && [ -n "${2:-}" ] && cd -P "$2" 2>/dev/null; then
 		pwd -P
 	else 
 		command readlink "$@"
