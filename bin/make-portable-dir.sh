@@ -21,7 +21,7 @@ _help() {
 [Usage]: $_prog </path/to/executable> </path/to/portable/dir> </output/script/path>
 
 [Options]:
-	
+
 	--help, -h, -H		Show this message.
 
 EOF
@@ -46,7 +46,7 @@ dirname() {
 	[ -n "${1:-}" ] || return 1
 	dir="$1"
 	dir="${dir%%"${dir##*[!/]}"}"
-	if [ "${dir##*/*}" ]; then 
+	if [ "${dir##*/*}" ]; then
 		dir=.
 	fi
 	dir="${dir%/*}"
@@ -63,29 +63,10 @@ basename() {
 	printf '%s\n' "${dir:-/}"
 }
 
-# _readlink() {
-# 	if [ "${1:-}" = '-f' ] && [ -n "${2:-}" ]; then
-# 		_target="$2"
-# 	else
-# 		_target="${1:-}"
-# 	fi
-# 	if [ -e "$_target" ]; then
-# 		if [ -d "$_target" ]; then
-# 			cd -P "$_target" && pwd -P
-# 		else
-# 			_dir="$(dirname "$_target")"
-# 			_base="$(basename "$_target")"
-# 			cd -P "$_dir" && printf '%s/%s\n' "$(pwd -P)" "$_base"
-# 		fi
-# 		return 0;
-# 	fi 
-# 	command readlink "$@"
-# }
-
 _readlink() {
 	if [ "${1:-}" = '-f' ] && [ -n "${2:-}" ] && cd -P "$2" 2>/dev/null; then
 		echo "$PWD"
-	else 
+	else
 		command readlink "$@"
 	fi
 }
@@ -146,7 +127,7 @@ _process_input_file() {
 		_err_msg "Please provide a directory to be used."
 		return 1
 	elif [ ! -d "$_dest" ]; then
-		_inf_msg "No such directory, will attempt to create." 
+		_inf_msg "No such directory, will attempt to create."
 		mkdir -p "$_dest"
 	elif [ -z "$_script_path" ]; then
 		_err_msg "Please provide output script path."
@@ -159,7 +140,7 @@ _process_input_file() {
 	APP_NAME="$(basename "$_full")"
 	DEST="$(_readlink -f "$_dest")"
 	SCRIPT_PATH="$_script_path"
-	_inf_msg "\"$APP_NAME\" at \"$APP_DIR\" with \"$DEST\""		
+	_inf_msg "\"$APP_NAME\" at \"$APP_DIR\" with \"$DEST\""
 	_inf_msg "Creating associated directories."
 	mkdir -p "$DEST/.local/share" \
 			 "$DEST/.config" \
@@ -172,21 +153,21 @@ _process_input_file() {
 # needs $APP_DIR, $APP_NAME, $DEST and $SCRIPT_PATH
 _write_script() {
 	if [ -z "${SCRIPT_PATH:-}" ]; then
-		_err_msg "_write_script: We need \$SCRIPT_PATH to be set." 
+		_err_msg "_write_script: We need \$SCRIPT_PATH to be set."
 		return 1
-	elif [ -z "${APP_NAME:-}" ]; then 
-		_err_msg "_write_script: We need \$APP_NAME to be set." 
+	elif [ -z "${APP_NAME:-}" ]; then
+		_err_msg "_write_script: We need \$APP_NAME to be set."
 		return 1
-	elif [ -z "${APP_DIR:-}" ]; then 
-		_err_msg "_write_script: We need \$APP_DIR to be set." 
+	elif [ -z "${APP_DIR:-}" ]; then
+		_err_msg "_write_script: We need \$APP_DIR to be set."
 		return 1
-	elif [ -z "${DEST:-}" ]; then 
-		_err_msg "_write_script: We need \$DEST to be set." 
+	elif [ -z "${DEST:-}" ]; then
+		_err_msg "_write_script: We need \$DEST to be set."
 		return 1
 	fi
 	cat > "$SCRIPT_PATH" <<EOF
 #!/bin/sh
-[ "\${MPD_DEBUG:-}" = 1 ] && set -x 
+[ "\${MPD_DEBUG:-}" = 1 ] && set -x
 APP_DIR="$APP_DIR"
 APP_NAME="$APP_NAME"
 DEST="$DEST"
@@ -208,7 +189,7 @@ _process_input_new() {
 		_dest="$1"
 	elif [ -z "$_script_path" ]; then
 		_script_path="$1"
-	else 
+	else
 		_err_msg "Too many arguments: $1"
 		_help 1;
 	fi
